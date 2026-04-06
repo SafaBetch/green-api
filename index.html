@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GREEN-API Tester</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+.container { display: flex; gap: 20px; }
+.left { display: flex; flex-direction: column; gap: 10px; width: 250px; }
+.right { flex-grow: 1; }
+input, textarea { width: 100%; padding: 5px; }
+textarea { height: 300px; resize: none; }
+button { padding: 8px; margin-top: 5px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>GREEN-API Tester</h1>
+<div class="container">
+  <div class="left">
+    <label>idInstance:</label>
+    <input id="idInstance">
+    <label>ApiTokenInstance:</label>
+    <input id="apiToken">
+    <button onclick="getSettings()">getSettings</button>
+    <button onclick="getState()">getStateInstance</button>
+
+    <label>Phone:</label>
+    <input id="phone">
+    <label>Message:</label>
+    <input id="message">
+    <button onclick="sendMessage()">sendMessage</button>
+
+    <label>File URL:</label>
+    <input id="fileUrl">
+    <button onclick="sendFile()">sendFileByUrl</button>
+  </div>
+
+  <div class="right">
+    <label>Ответ:</label>
+    <textarea id="output" readonly></textarea>
+  </div>
+</div>
+
+<script>
+async function callApi(endpoint, body) {
+    const res = await fetch(`/${endpoint}`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+}
+
+function getAuth() {
+    return {
+        idInstance: document.getElementById("idInstance").value,
+        apiToken: document.getElementById("apiToken").value
+    };
+}
+
+function getSettings() { callApi("getSettings", getAuth()); }
+function getState() { callApi("getStateInstance", getAuth()); }
+function sendMessage() { 
+    const body = {...getAuth(), phone: document.getElementById("phone").value, message: document.getElementById("message").value};
+    callApi("sendMessage", body);
+}
+function sendFile() { 
+    const body = {...getAuth(), phone: document.getElementById("phone").value, fileUrl: document.getElementById("fileUrl").value};
+    callApi("sendFileByUrl", body);
+}
+</script>
+</body>
+</html>
